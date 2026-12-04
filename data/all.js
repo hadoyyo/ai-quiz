@@ -8040,3 +8040,261 @@
     options: ["Około 18%", "Około 35%", "Ponad 75%", "Około 50%"],
     correct: [1], explain: "sRGB pokrywa ok. 35% barw; BT.2020 (4K/HDR) ponad 75%.", src: "W01, slajd 68", note: "W01-wprowadzenie" },
 ]});
+
+// wizja/W02.js
+(window.QUIZ_DATA ||= []).push({ subject: "wizja", questions: [
+  // ===== W02 — Podstawowe metody przetwarzania obrazów =====
+  { id: "W02-01", w: "W02", c: "bezkontekstowe", type: "single",
+    q: "Jak nazywa się przekształcenie, w którym wynik piksela zależy od wartości tej samej pozycji na kilku obrazach?",
+    options: ["Monadyczne", "Splotowe", "Diadyczne", "Morfologiczne"],
+    correct: [2], explain: "Diadyczne: kilka obrazów wejściowych, ta sama pozycja piksela. Monadyczne: tylko jeden piksel jednego obrazu.", src: "W02, slajd 6", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-02", w: "W02", c: "bezkontekstowe", type: "single",
+    q: "Która operacja NIE jest przekształceniem bezkontekstowym?",
+    options: ["Negatyw obrazu", "Korekcja gamma", "Progowanie binarne", "Rozmycie Gaussa"],
+    correct: [3], explain: "Rozmycie Gaussa to splot: wynik zależy od sąsiedztwa piksela. Pozostałe zależą tylko od wartości samego piksela.", src: "W02, slajd 33", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-03", w: "W02", c: "lut", type: "single",
+    q: "Na czym polega przyspieszenie przekształceń bezkontekstowych za pomocą Look-Up Table?",
+    options: ["Na podziale obrazu na niezależne kafelki", "Na prekalkulacji wyniku dla każdej wartości", "Na rozkładzie maski na dwa wektory 1D", "Na przeniesieniu obrazu do dziedziny FFT"],
+    correct: [1], explain: "LUT liczy wynik raz dla każdej możliwej wartości, a potem tylko odczytuje go z pamięci dla każdego piksela.", src: "W02, slajd 6", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-04", w: "W02", c: "bezkontekstowe-zastosowania", type: "single",
+    q: "Które przekształcenie wykład wskazuje do wyświetlania obrazów HDR w zakresie 0–255?",
+    options: ["Transformacja logarytmiczna", "Negatyw obrazu", "Maskowanie logiczne AND", "Odejmowanie obrazów"],
+    correct: [0], explain: "Logarytm uwydatnia subtelne zmiany w niskich intensywnościach, które zwykłe skalowanie by spłaszczyło.", src: "W02, slajd 10", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-05", w: "W02", c: "bezkontekstowe-zastosowania", type: "single",
+    q: "Kamera stoi nieruchomo i ma szybko wykrywać ruch w kadrze. Które proste przekształcenie wskazuje wykład?",
+    options: ["Korekcja gamma", "Pseudo-kolorowanie", "Odejmowanie obrazów", "Rozciąganie histogramu"],
+    correct: [2], explain: "Image Subtraction: jeśli po odjęciu kolejnych klatek pojawiają się duże wartości, wykryto ruch.", src: "W02, slajd 11", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-06", w: "W02", c: "ffc", type: "single",
+    q: "Jakie dwa obrazy wzorcowe są potrzebne do kalibracji metodą Flat-Field Correction?",
+    options: ["Obraz przed i po wyrównaniu histogramu", "Zasłonięty obiektyw i jednolita biała płaszczyzna", "Dwie kolejne klatki tej samej sceny", "Obraz wejściowy i obraz po negatywie"],
+    correct: [1], explain: "Dark Frame (D) przy zasłoniętym obiektywie i Flat Field (F) jednolicie oświetlonej białej płaszczyzny.", src: "W02, slajd 15", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-07", w: "W02", c: "ffc", type: "single",
+    q: "Która zależność opisuje korekcję FFC?",
+    options: ["Iout = (Iin − D) · m / (F − D)", "Iout = (Iin − F) · m / (D − F)", "Iout = Iin · D / (F − m)", "Iout = (Iin + D) · (F − D) / m"],
+    correct: [0], explain: "Od intensywności odejmuje się D, potem mnoży przez skaler G = m / (F − D).", src: "W02, slajd 16", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-08", w: "W02", c: "he", type: "single",
+    q: "Jak w globalnym wyrównaniu histogramu liczy się nową intensywność poziomu k?",
+    options: ["Ik = IMAX − k", "Ik = round(IMAX · pk)", "Ik = k · MAX / (Imax − Imin)", "Ik = round(IMAX · CDFk)"],
+    correct: [3], explain: "Najpierw pk = nk/n, potem dystrybuanta CDFk (suma pi od 0 do k), na końcu mapowanie round(IMAX · CDFk).", src: "W02, slajd 23", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-09", w: "W02", c: "he", type: "single",
+    q: "Co NIE jest wadą globalnego wyrównania histogramu według wykładu?",
+    options: ["Łatwo o prześwietlenia i niedoświetlenia", "Wzmacnianie szumu w ciemnych obszarach", "Zmiana rozmiaru macierzy obrazu", "Artefakty plakatyzacji (banding)"],
+    correct: [2], explain: "HE nie zmienia rozmiaru obrazu. Wady ze slajdu: prześwietlenia, wzmacnianie szumu i banding.", src: "W02, slajd 25", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-10", w: "W02", c: "clahe", type: "single",
+    q: "Czym jest Clip Limit w metodzie CLAHE?",
+    options: ["Maksymalną liczbą pikseli jednego poziomu w kafelku", "Rozmiarem kafelka, najczęściej 8x8 lub 16x16", "Progiem jasności oddzielającym obiekt od tła", "Promieniem koła maski w widmie amplitudy"],
+    correct: [0], explain: "Clip Limit to krotność (2x, 3x) średniej liczby pikseli na poziom; słupki powyżej są przycinane.", src: "W02, slajd 27", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-11", w: "W02", c: "clahe", type: "single",
+    q: "Skąd w CLAHE pochodzi dystrybuanta użyta do mapowania piksela wewnątrz obrazu?",
+    options: ["Z jednego histogramu całego obrazu", "Z CDF kafelka, w którym leży piksel", "Z interpolacji biliniowej CDF 4 kafelków", "Z histogramu obrazu wzorcowego"],
+    correct: [2], explain: "CDF kafelka nie jest używana wprost: dla każdego piksela interpoluje się CDF czterech sąsiednich kafelków.", src: "W02, slajd 29", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-12", w: "W02", c: "gradient-morf", type: "single",
+    q: "Który gradient morfologiczny daje krawędź grubości 1 piksela leżącą tuż za krawędzią obiektu?",
+    options: ["Podstawowy (dylatacja − erozja)", "Wewnętrzny (oryginał − erozja)", "Zewnętrzny (dylatacja − oryginał)", "Szarości (maksimum − minimum)"],
+    correct: [2], explain: "Zewnętrzny: od obrazu rozszerzonego odejmuje się oryginał. Wewnętrzny daje krawędź wewnątrz obiektu, podstawowy ma 2 piksele.", src: "W02, slajd 72", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-13", w: "W02", c: "padding", type: "single",
+    q: "Jaka strategia uzupełniania brzegu jest standardem w architekturach DL, np. PyTorch?",
+    options: ["Border Reflect 101", "Clamp to edge", "Wrapping", "Zero-padding"],
+    correct: [3], explain: "Zero-padding jest najprostszy i nie wymaga analizy obrazu; wadą jest skok jasności na brzegach.", src: "W02, slajd 37", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-14", w: "W02", c: "padding", type: "single",
+    q: "Która strategia paddingu nie tworzy sztucznych krawędzi dla filtrów opartych na pochodnych?",
+    options: ["Clamp to edge / replicate", "Border Reflect", "Zero-padding", "Border constant"],
+    correct: [1], explain: "Odbicie lustrzane powiela nachylenie gradientu z odwróceniem kierunku: powstaje łagodna górka lub dolinka.", src: "W02, slajd 39", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-15", w: "W02", c: "padding", type: "single",
+    q: "Obraz z analizy FFT jest periodyczny. Którą strategię brzegu wskazuje dla niego wykład?",
+    options: ["Wrapping", "Valid Convolution", "Zero-padding", "Clamp to edge"],
+    correct: [0], explain: "Wrapping traktuje obraz jak torus; stosowany głównie do periodycznych wyników analizy częstotliwościowej.", src: "W02, slajd 40", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-16", w: "W02", c: "separowalnosc", type: "single",
+    q: "Kiedy filtr splotowy jest separowalny?",
+    options: ["Gdy suma wag maski wynosi 1", "Gdy maska ma rozmiar 3x3", "Gdy jądro ma rząd równy 1", "Gdy wagi maski są całkowite"],
+    correct: [2], explain: "Rząd 1 oznacza, że macierz to iloczyn wektora kolumnowego i wierszowego.", src: "W02, slajd 47", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-17", w: "W02", c: "separowalnosc", type: "single",
+    q: "Jaka jest złożoność splotu maską separowalną o rozmiarze K rozłożoną na dwie maski 1D (obraz M x N)?",
+    options: ["M · N · K²", "M · N · 2K", "M · N · K", "2 · M · N · K²"],
+    correct: [1], explain: "Maska 2D daje M · N · K², dwie maski 1D tylko M · N · 2K.", src: "W02, slajd 46", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-18", w: "W02", c: "szum", type: "single",
+    q: "Losowe piksele mają wartość 0 lub 255. Jakim filtrem wykład zaleca usuwać taki szum?",
+    options: ["Filtrem Gaussa", "Filtrem Laplace'a", "Filtrem medianowym", "Filtrem Sobela"],
+    correct: [2], explain: "To szum sól i pieprz; usuwa go mediana (nie jest splotem) lub jej warianty adaptacyjne.", src: "W02, slajd 52", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-19", w: "W02", c: "szum", type: "single",
+    q: "Dlaczego filtr bilateralny nie rozmywa krawędzi tak jak filtr Gaussa?",
+    options: ["Dużą wagę dają mu tylko piksele o podobnej jasności", "Używa stałych wag wspólnych dla całego obrazu", "Jest separowalny i działa w dwóch krokach 1D", "Liczy medianę zamiast średniej ważonej"],
+    correct: [0], explain: "Piksele za krawędzią mają inną jasność, więc prawie nie wpływają na uśrednienie. Wagi liczone są dla każdego piksela osobno.", src: "W02, slajd 51", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-20", w: "W02", c: "fft-faza", type: "single",
+    q: "Która część wyniku FFT odpowiada za krawędzie, kontury i lokalizację obiektów?",
+    options: ["Widmo amplitudy", "Składowa stała", "Widmo fazy", "Część rzeczywista R"],
+    correct: [2], explain: "Faza mówi, gdzie fale się spotykają; amplituda niesie energię, styl i tekstury.", src: "W02, slajd 57", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-21", w: "W02", c: "fft-faza", type: "single",
+    q: "Za co według wykładu odpowiada widmo amplitudy?",
+    options: ["Za lokalizację i geometrię obiektów", "Za ziarnistość, kontrast i tekstury", "Za przesunięcie fal w przestrzeni", "Za kontury i krawędzie obiektów"],
+    correct: [1], explain: "Amplituda to energia fal: styl, ziarnistość, kontrast, orientacja wzorów. Położenie i krawędzie niesie faza.", src: "W02, slajd 56", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-22", w: "W02", c: "filtry-czestotliwosc", type: "single",
+    q: "Jak zmieni się wynik filtru dolnoprzepustowego w widmie, gdy zmniejszy się promień koła maski?",
+    options: ["Obraz będzie mniej rozmyty", "Zostaną tylko gwałtowne krawędzie", "Usunięte zostaną okresowe plamki", "Obraz będzie bardziej rozmyty"],
+    correct: [3], explain: "Mniejsze koło przepuszcza mniej częstotliwości, więc rozmycie jest większe.", src: "W02, slajd 59", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-23", w: "W02", c: "filtry-czestotliwosc", type: "single",
+    q: "Zdjęcie zrobiono przez siatkę i widać na nim powtarzalny wzór. Którą metodę spektralną wskazuje wykład?",
+    options: ["Filtr selektywny (Notch)", "Dyskretną transformatę DCT", "Filtr dolnoprzepustowy", "Dekonwolucję z PSF"],
+    correct: [0], explain: "Notch Filtering usuwa okresowe zakłócenia widoczne jako symetryczne plamki w widmie amplitudy.", src: "W02, slajd 61", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-24", w: "W02", c: "morfologia", type: "single",
+    q: "Jaka jest kolejność operacji w otwarciu morfologicznym?",
+    options: ["Dylatacja, potem erozja", "Erozja, potem dylatacja", "Dwie erozje pod rząd", "Erozja odjęta od dylatacji"],
+    correct: [1], explain: "Otwarcie: erozja usuwa drobny szum, dylatacja przywraca rozmiar. Zamknięcie ma kolejność odwrotną.", src: "W02, slajd 69", note: "W02-przetwarzanie-obrazow" },
+
+  { id: "W02-25", w: "W02", c: "morfologia", type: "single",
+    q: "Obiekty na obrazie binarnym mają drobne szczeliny i otwory. Która operacja je zamknie bez zmiany wielkości obiektów?",
+    options: ["Otwarcie", "Erozja", "Zamknięcie", "Gradient zewnętrzny"],
+    correct: [2], explain: "Zamknięcie: dylatacja wypełnia szczeliny, erozja przywraca rozmiar obiektów.", src: "W02, slajd 70", note: "W02-przetwarzanie-obrazow" },
+]});
+
+// wizja/W03.js
+(window.QUIZ_DATA ||= []).push({ subject: "wizja", questions: [
+  // ===== W03 — Punkty charakterystyczne w obrazach =====
+  { id: "W03-01", w: "W03", c: "etapy", type: "single",
+    q: "Na czym polega etap deskrypcji punktów charakterystycznych?",
+    options: ["Na znalezieniu miejsca wartego zbadania", "Na wyznaczeniu parametrów opisujących punkt", "Na usunięciu punktów o niskim kontraście", "Na pomniejszeniu obrazu do kolejnej oktawy DoG"],
+    correct: [1], explain: "Detekcja znajduje miejsce z potencjalnym punktem, deskrypcja opisuje jego cechy, aby można było szukać podobnego.", src: "W03, slajd 5", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-02", w: "W03", c: "orb", type: "single",
+    q: "Jak powstaje jeden bit deskryptora ORB?",
+    options: ["Z porównania jasności dwóch pikseli pary", "Ze znaku sumy odpowiedzi falki Haara", "Z progowania słupka histogramu gradientów", "Ze znaku wyznacznika macierzy Hessego"],
+    correct: [0], explain: "Dla każdej z 256 par test zwraca 1, jeśli I(pi) < I(qi), w przeciwnym razie 0.", src: "W03, slajd 80", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-03", w: "W03", c: "harris-r", type: "single",
+    q: "Jaką wartość ma odpowiedź narożnikowa Harrisa R dla krawędzi?",
+    options: ["R w przybliżeniu równe 0", "R znacząco większe od 0", "R mniejsze od 0", "R równe stałej k"],
+    correct: [2], explain: "R ~ 0 to jednolita powierzchnia, R < 0 krawędź, R znacząco > 0 narożnik.", src: "W03, slajd 13", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-04", w: "W03", c: "harris-r", type: "single",
+    q: "Jak wyliczana jest odpowiedź narożnikowa Harrisa?",
+    options: ["R = det(M) − k × Tr(M)", "R = det(M) − k × (Tr(M))²", "R = Tr(M) − k × (det(M))²", "R = min(λ1, λ2) − k"],
+    correct: [1], explain: "R = det(M) − k × (Tr(M))², gdzie det(M) = A × B − C², a Tr(M) = A + B.", src: "W03, slajd 13", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-05", w: "W03", c: "harris-m", type: "single",
+    q: "Jak w detektorze Harrisa realizowane jest mnożenie obrazów Ix², Iy², IxIy przez sumy wag okna?",
+    options: ["Przez filtr medianowy obrazów", "Przez obraz całkowy i 4 narożniki", "Przez rozmycie Gaussa obrazów", "Przez odejmowanie z nasyceniem"],
+    correct: [2], explain: "Wagi okna mają rozkład Gaussa, więc sumy ważone daje rozmycie Gaussa trzech obrazów; wynik to macierze A, B, C.", src: "W03, slajd 12", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-06", w: "W03", c: "shi-tomasi", type: "single",
+    q: "Jaki problem odpowiedzi Harrisa rozwiązuje wyznacznik Shi-Tomasi?",
+    options: ["Brak odporności detektora na skalę", "Konieczność dobierania stałej k", "Brak odporności detektora na obroty", "Konieczność liczenia gradientów Sobela"],
+    correct: [1], explain: "Stałą k (0,04–0,06) trzeba dobierać; Shi-Tomasi bazuje na wartościach własnych M i jej nie potrzebuje.", src: "W03, slajd 14", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-07", w: "W03", c: "shi-tomasi", type: "single",
+    q: "Ile wynosi odpowiedź Shi-Tomasi?",
+    options: ["Mniejsza z dwóch wartości λ", "Większa z dwóch wartości λ", "Suma obu wartości λ", "Iloczyn obu wartości λ1 × λ2"],
+    correct: [0], explain: "Obie λ muszą być duże, więc wystarczy sprawdzić mniejszą: R = min(λ1, λ2).", src: "W03, slajd 14", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-08", w: "W03", c: "harris-odpornosc", type: "single",
+    q: "Na co detektor Harrisa NIE jest odporny?",
+    options: ["Na obrót obrazu", "Na ogólną zmianę jasności", "Na przesunięcie obiektu", "Na zmianę skali obiektu"],
+    correct: [3], explain: "Z bliska narożnik zajmuje wiele pikseli i gradient nie jest dość ostry, by uruchomić detektor.", src: "W03, slajd 17", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-09", w: "W03", c: "harris-odpornosc", type: "single",
+    q: "Dlaczego detektor Harrisa jest całkowicie odporny na obroty?",
+    options: ["Bo obrót nie zmienia wartości λ1 i λ2", "Bo zapisuje kierunek dominującego gradientu", "Bo obraz jest wcześniej rozmywany Gaussem", "Bo próg T zależy od kontrastu obrazu"],
+    correct: [0], explain: "λ1 i λ2 są kierunkami głównymi elipsy jasności; obrót elipsy nie zmienia ich wartości.", src: "W03, slajd 16", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-10", w: "W03", c: "fast", type: "single",
+    q: "Z iloma pikselami okręgu porównywany jest badany piksel w algorytmie FAST?",
+    options: ["Z 8 pikselami sąsiedztwa o promieniu 1 px", "Z 16 pikselami okręgu o promieniu 3 px", "Z 26 pikselami sąsiednimi w kostce", "Z 109 punktami okręgu o promieniu 6s"],
+    correct: [1], explain: "Okrąg o promieniu 3 px kreślony metodą Bresenhama daje 16 pikseli. 26 sąsiadów to DoG, 109 punktów to SURF.", src: "W03, slajd 18", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-11", w: "W03", c: "fast", type: "single",
+    q: "Kiedy w najpowszechniejszej wersji FAST piksel P jest uznany za narożnik?",
+    options: ["Gdy 9 kolejnych pikseli okręgu jest jaśniejszych lub ciemniejszych", "Gdy co najmniej 3 z pikseli 1, 5, 9, 13 są wyraźnie jaśniejsze od Ip", "Gdy odpowiedź narożnikowa R jest większa od progu T", "Gdy jest największy spośród 27 jasności w kostce 3x3x3"],
+    correct: [0], explain: "N kolejnych pikseli jaśniejszych od Ip + t lub ciemniejszych od Ip − t; najczęściej N = 9. Piksele 1, 5, 9, 13 to tylko test odrzucenia.", src: "W03, slajd 19", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-12", w: "W03", c: "fast", type: "single",
+    q: "Które piksele okręgu FAST sprawdza test odrzucenia?",
+    options: ["1, 2, 3 i 4", "1, 9, 13 i 16", "1, 5, 9 i 13", "4, 8, 12 i 16"],
+    correct: [2], explain: "Jeśli mniej niż 3 z pikseli 1, 5, 9, 13 są wyraźnie jaśniejsze lub ciemniejsze, P nie może być narożnikiem.", src: "W03, slajd 20", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-13", w: "W03", c: "fast-er", type: "single",
+    q: "Dlaczego FAST-ER z drzewem decyzyjnym nie sprawdza się na procesorach x86 i GPU?",
+    options: ["Bo wymaga kosztownych obliczeń zmiennoprzecinkowych", "Bo drzewo trzeba uczyć dla każdego obrazu", "Bo częste warunki łamią predykcję procesora", "Bo nie mieści się w rejestrach AVX-512"],
+    correct: [2], explain: "Złożone drzewo warunków prowadzi do częstego załamania predykcji i kosztownych wycofań (pipeline flush).", src: "W03, slajd 23", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-14", w: "W03", c: "fast-simd", type: "single",
+    q: "Jaką operacją w wersji SIMD algorytmu FAST sprawdza się, czy piksel jest znacznie jaśniejszy?",
+    options: ["Instrukcją BSF (bit scan forward)", "Odejmowaniem z nasyceniem", "Drzewem decyzyjnym ID3", "Iloczynem bitowym AND masek"],
+    correct: [1], explain: "WJ1 = V1 ⊖ (Vp + Vt): wartości nieprzekraczające progu dają 0, przekraczające > 0.", src: "W03, slajd 26", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-15", w: "W03", c: "dog", type: "single",
+    q: "Kiedy piksel jest uznany za punkt charakterystyczny w detektorze DoG?",
+    options: ["Gdy jest skrajny spośród 27 jasności kostki 3x3x3", "Gdy 9 kolejnych pikseli okręgu jest jaśniejszych", "Gdy wyznacznik macierzy Hessego w pikselu jest ujemny", "Gdy różnica L3 − L0 przekracza próg T"],
+    correct: [0], explain: "Piksel musi być najjaśniejszy lub najciemniejszy w kostce 3x3x3: 8 sąsiadów na swoim poziomie, 9 wyżej i 9 niżej.", src: "W03, slajd 38", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-16", w: "W03", c: "dog", type: "single",
+    q: "Który poziom rozmycia w oktawie DoG jest pomniejszany 2x i staje się bazą kolejnej oktawy?",
+    options: ["L0 o σ = 1,6", "L3 o σ = 3,2", "L5 o σ = 5,0", "L1 o σ = 2,0"],
+    correct: [1], explain: "L3 ma rozmycie podwojone względem bazowego 1,6; usuwa się co 2. piksel w pionie i poziomie.", src: "W03, slajd 38", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-17", w: "W03", c: "dog", type: "single",
+    q: "Dla których obrazów DoG w oktawie (S = 3) prowadzone jest badanie ekstremów?",
+    options: ["Dla DoG0–DoG4", "Dla DoG0–DoG2", "Dla DoG2–DoG4", "Dla DoG1–DoG3"],
+    correct: [3], explain: "Każde badanie sięga do niższego i wyższego poziomu, więc DoG0 i DoG4 służą tylko jako sąsiedzi.", src: "W03, slajd 37", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-18", w: "W03", c: "sift-orientacja", type: "single",
+    q: "Na ile koszyków dzielony jest histogram kierunków gradientów przy wyznaczaniu orientacji w SIFT?",
+    options: ["8 koszyków po 45°", "16 koszyków po 22,5°", "36 koszyków po 10°", "72 koszyki po 5°"],
+    correct: [2], explain: "Orientacja: 36 koszyków po 10°. Podział na 8 zakresów dotyczy histogramów w deskryptorze.", src: "W03, slajd 46", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-19", w: "W03", c: "sift-orientacja", type: "single",
+    q: "Kiedy SIFT tworzy w tym samym miejscu drugi punkt kluczowy?",
+    options: ["Gdy punkt leży na krawędzi okna", "Gdy inny kierunek ma min. 80% szczytu", "Gdy odległość euklidesowa jest mała", "Gdy słupek przekracza wartość 0,2"],
+    correct: [1], explain: "Drugi punkt z drugą orientacją znacząco podnosi skuteczność dopasowań.", src: "W03, slajd 48", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-20", w: "W03", c: "sift-deskryptor", type: "single",
+    q: "Skąd bierze się długość deskryptora SIFT?",
+    options: ["4 x 4 obszary x 8 zakresów = 128", "16 obszarów x 4 sumy = 64", "256 par pikseli = 256 bitów", "36 koszyków x 4 = 144"],
+    correct: [0], explain: "16 obszarów (4x4), w każdym histogram z 8 zakresami: 128 liczb. 64 to SURF, 256 bitów to ORB.", src: "W03, slajd 53", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-21", w: "W03", c: "sift-deskryptor", type: "single",
+    q: "Po co słupki znormalizowanego deskryptora SIFT przycina się do 0,2?",
+    options: ["By skrócić deskryptor do 64 liczb", "By ograniczyć wpływ odblasków", "By uniezależnić go od obrotu", "By zamienić go na ciąg bitów"],
+    correct: [1], explain: "Przycięcie i ponowna normalizacja usuwają wysokie gradienty z nieliniowych zmian jasności, np. odblasków.", src: "W03, slajd 54", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-22", w: "W03", c: "surf-integral", type: "single",
+    q: "Jaką wartość ma piksel w obrazie całkowym (integral image)?",
+    options: ["Średnią jasność okna 9x9 wokół piksela", "Wyznacznik macierzy Hessego w pikselu", "Różnicę dwóch poziomów rozmycia Gaussa", "Sumę jasności pikseli w górę i na lewo"],
+    correct: [3], explain: "IΣ(x, y) to suma I(i, j) dla i od 0 do x i j od 0 do y; zapis w Int32 lub więcej.", src: "W03, slajd 56", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-23", w: "W03", c: "surf-integral", type: "single",
+    q: "Dlaczego SURF przy kolejnych oktawach nie zmniejsza obrazu?",
+    options: ["Bo suma prostokąta z obrazu całkowego ma stały koszt", "Bo filtry pudełkowe działają tylko w skali 9x9", "Bo deskryptor ma zawsze tę samą długość 64", "Bo orientację wyznacza skan radarowy 60°"],
+    correct: [0], explain: "Suma dowolnego prostokąta to 4 odczyty narożników, więc można tylko powiększać okno filtru.", src: "W03, slajd 57", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-24", w: "W03", c: "surf-hessian", type: "single",
+    q: "Jak SURF wylicza wyznacznik macierzy Hessego z odpowiedzi filtrów pudełkowych?",
+    options: ["det(H) = Dxx × Dyy − k × (Dxx + Dyy)²", "det(H) = Dxx + Dyy − 0,9 × Dxy", "det(H) = (Dxx − Dyy)² + 4 × Dxy²", "det(H) = Dxx × Dyy − (0,9 × Dxy)²"],
+    correct: [3], explain: "Dla znalezionego narożnika wyznacznik jest zawsze dodatni; opcja z k przypomina odpowiedź Harrisa.", src: "W03, slajd 61", note: "W03-punkty-charakterystyczne" },
+
+  { id: "W03-25", w: "W03", c: "orb", type: "single",
+    q: "Jak w ORB wyznaczana jest orientacja punktu kluczowego?",
+    options: ["Z najwyższego słupka histogramu 36 koszyków", "Ze środka ciężkości jasności w kole wokół punktu", "Ze skanu radarowego wycinkiem koła 60°", "Z mniejszej wartości własnej macierzy M"],
+    correct: [1], explain: "Intensity Centroid: momenty m00, m10, m01 dają środek masy jasności przesunięty względem środka koła.", src: "W03, slajd 75", note: "W03-punkty-charakterystyczne" },
+]});

@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uczenie maszynowe — kolokwium 1</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>
+try { const t = JSON.parse(localStorage.getItem("quiz.theme"));
+  document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+} catch { document.documentElement.dataset.theme = "light"; }
+</script>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 400 800; font-display: optional; }
+:root {
+  --bg: #EDF1F4; --card: #FFFFFF; --soft: #E7ECF0; --ink: #14202A; --muted: #5A6772; --line: #D3DBE1;
+  --accent: #2563eb; --warn: #B45309; --ok: #1C8A55; --codebg: #F6F8FA;
+  --text: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0A0B0E; --card: #14161B; --soft: #20242B; --ink: #ECEEF2; --muted: #969CA7; --line: #262A31;
+  --accent: #7ea6f6; --warn: #FBBF24; --ok: #3DD68C; --codebg: #0F1115;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--text); }
+.layout { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
+main { max-width: 860px; padding: 16px 0 80px; min-width: 0; }
+header { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+h1 { font-size: 1.5rem; margin: 8px 0; }
+h2 { font-size: 1.2rem; margin: 0 0 6px; }
+a { color: var(--accent); }
+/* Spis treści: przyklejony z lewej, na telefonie zwijany nad treścią */
+#toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 4px 24px 0; font-size: .92rem; }
+#toc summary { list-style: none; font-weight: 700; }
+#toc summary::-webkit-details-marker { display: none; }
+#toc details { border: 0; padding: 0; margin: 0; background: none; }
+#toc ul { list-style: none; margin: 0; padding: 0; }
+#toc li { margin: 2px 0; }
+#toc .step { display: flex; align-items: baseline; gap: 6px; border-left: 3px solid transparent; padding: 2px 0 2px 6px; }
+#toc .step.active { border-left-color: var(--accent); }
+#toc .step.active a { font-weight: 700; color: var(--ink); }
+#toc .step input { accent-color: var(--ok); margin: 0; transform: translateY(2px); }
+#toc .step a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--line); }
+#toc .step.done a { color: var(--muted); text-decoration: line-through; }
+#toc .sub { padding-left: 28px; font-size: .85rem; }
+#toc .sub a { color: var(--muted); text-decoration: none; }
+#toc .sub a::before { content: "↳ "; }
+#toc .sub a:hover, #toc .step a:hover { color: var(--accent); }
+#toc .tools { display: flex; gap: 6px; margin: 10px 0 0; }
+#toc .tools button { font: 600 .8rem var(--text); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
+.toc-title { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+@media (max-width: 899px) {
+  .layout { display: block; }
+  #toc { position: static; max-height: none; padding: 12px 0 0; }
+  #toc details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; }
+  #toc summary { cursor: pointer; }
+  #toc summary::after { content: " ▾"; color: var(--accent); }
+  .toc-title { display: none; }
+}
+@media (min-width: 900px) { #toc summary { display: none; } }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0; scroll-margin-top: 10px; }
+p { margin: 6px 0; }
+.po { margin-bottom: 10px; }
+.po b, .look b, .check b { color: var(--accent); }
+.look { margin: 2px 0 14px; padding-left: 10px; border-left: 3px solid var(--line); }
+.check { background: var(--soft); border-radius: 8px; padding: 6px 10px; margin: 10px 0; }
+.check b { color: var(--ok); }
+.change { border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--card)); border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
+.change b:first-child { color: var(--warn); }
+.next { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 8px; }
+.next b { color: var(--accent); }
+details[id] { scroll-margin-top: 10px; }
+ol { margin: 4px 0; padding-left: 22px; }
+.src { color: var(--muted); font-size: .85rem; }
+.extra { color: var(--warn); font-size: .8rem; font-weight: 700; }
+details { border: 1px dashed var(--line); border-radius: 10px; padding: 4px 10px; margin: 10px 0; }
+details[open] { background: var(--soft); }
+summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+summary::marker { color: var(--accent); }
+ul { margin: 4px 0; padding-left: 22px; }
+code { font-family: var(--mono); background: var(--soft); border-radius: 4px; padding: 0 4px; font-size: 88%; }
+details[open] code { background: var(--card); }
+.code { position: relative; margin: 6px 0; }
+.code pre { margin: 0; background: var(--codebg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 84px 9px 12px; overflow-x: auto; font: 14px/1.45 var(--mono); }
+.code pre code { background: none; padding: 0; font-size: inherit; }
+.copy { position: absolute; top: 6px; right: 6px; font: 600 .8rem var(--text); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.copy.ok { color: var(--accent); border-color: var(--accent); }
+button.theme { font: 600 .9rem var(--text); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+table { border-collapse: collapse; margin: 6px 0; }
+td, th { border: 1px solid var(--line); padding: 3px 10px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside id="toc"></aside>
+<main>
+<header>
+  <h1>Uczenie maszynowe — kolokwium 1</h1>
+  <button class="theme" id="theme" type="button">Motyw</button>
+</header>
+<p class="src">Notatka z rozwiązań Lab 1–4. Przykład: <code>titanic.csv</code>. W nowym zbiorze zmień tylko nazwy kolumn.</p>
+
+<section id="start">
+  <h2>Jak czytać tę stronę</h2>
+  <p>Kolejność: przegląd → X i y → <b>podział</b> → braki → grupowanie → kodowanie → skalowanie → model → ocena.</p>
+  <p>Wszystko, co się „uczy” z danych (mediana, moda, średnia do skalowania), liczymy <b>tylko na treningowym</b>.</p>
+  <p>Każdy szary blok to <b>jedna komórka</b> Jupytera. Komórka pokazuje tylko wynik ostatniej linii.</p>
+  <p><b>Po co</b> — co napisać w Markdown. <b>Patrz</b> — na co zwrócić uwagę w wyniku. <b>Sprawdź</b> — czy krok się udał.</p>
+  <p><b>Ocenia się tok myślenia, nie kod.</b> Widać go w kolejności kroków i w decyzjach: co usunąć, czym uzupełnić, co zakodować, którą metrykę wybrać.<br>
+  Dlatego przy każdej decyzji wiedz, dlaczego tak, a nie inaczej (z „Po co” i „Patrz”).<br>
+  Krótki komentarz w Markdown pomaga to pokazać. Przykład:</p>
+<div class="code"><pre><code>Braki w Age (137 w treningowym, 40 w testowym) uzupełniono medianą z treningowego (28.5).
+Mediana jest odporna na wartości odstające.
+Test uzupełniono tą samą wartością, żeby nie było wycieku danych.</code></pre></div>
+  <p>Ramka z przerywaną linią — tylko gdy zadanie albo dane tego wymagają.</p>
+  <p class="change"><b>Zmień:</b> pomarańczowa ramka nad kodem. Kod jest na kolumnach titanic, a tu jest napisane, co wpisać dla nowego zbioru i skąd to wziąć.<br>
+  Kroki bez takiej ramki kopiujesz bez zmian.</p>
+</section>
+
+<section id="instalacja">
+  <h2>0. Instalacja</h2>
+  <p class="po"><b>Po co:</b> na laptopie jest Python i Jupyter, ale bez bibliotek.</p>
+<div class="code"><pre><code>%pip install numpy pandas matplotlib scikit-learn</code></pre></div>
+  <p>Potem <b>Kernel → Restart</b>.</p>
+<div class="code"><pre><code>import sklearn, pandas
+print(sklearn.__version__, pandas.__version__)</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> wypisały się dwie wersje, bez błędu.</div>
+  <details id="j-pip" data-toc="Bez %pip / bez Jupytera">
+    <summary>Jeśli <code>%pip</code> nie działa albo nie ma Jupytera</summary>
+    <p>W terminalu:</p>
+<div class="code"><pre><code>python -m pip install --user numpy pandas matplotlib scikit-learn</code></pre></div>
+    <p>Windows nie zna <code>python</code>? To samo z <code>py</code> zamiast <code>python</code>.</p>
+<div class="code"><pre><code>python -m pip install --user notebook
+python -m notebook</code></pre></div>
+  </details>
+  <p>Plik CSV z Moodle połóż w tym samym folderze co notebook.</p>
+</section>
+
+<section id="s1">
+  <h2>1. Importy</h2>
+<div class="code"><pre><code data-run="main">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import roc_auc_score, roc_curve, classification_report
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay</code></pre></div>
+  <p class="src">Lab 4, ćw. 1</p>
+</section>
+
+<section id="s2">
+  <h2>2. Wczytanie i przegląd</h2>
+  <p class="po"><b>Po co:</b> zobaczyć typy kolumn i braki, zanim wybierze się metodę.</p>
+  <p class="change"><b>Zmień:</b> nazwę pliku.</p>
+<div class="code"><pre><code data-run="main">df = pd.read_csv('titanic.csv')
+df.head()</code></pre></div>
+  <p class="look"><b>Patrz:</b> czy wartości wyglądają sensownie.<br>
+  „?”, „-”, „N/A” zamiast liczby to też braki → ramka „Inne braki” niżej.<br>
+  Wszystko w jednej kolumnie ze średnikami → ramka „Inne braki”.</p>
+<div class="code"><pre><code data-run="main">df.info()</code></pre></div>
+  <p class="look"><b>Patrz:</b> liczba wierszy i Non-Null Count: mniej niż wierszy = braki.<br>
+  Typ <code>object</code> to tekst → trzeba będzie zakodować (krok 8).<br>
+  <b>Uwaga:</b> kolumna, która powinna mieć liczby (np. Age), a ma typ <code>object</code>.<br>
+  Pandas daje całej kolumnie jeden typ. Wystarczy jeden „?” wśród liczb i cała kolumna staje się tekstem.<br>
+  Wtedy <code>isna()</code> nie liczy „?” jako braku, a <code>median()</code> nie zadziała → <b>otwórz ramkę „Inne braki” niżej</b>, punkt 1.</p>
+<div class="code"><pre><code data-run="main">df.describe()</code></pre></div>
+  <p class="look"><b>Patrz:</b> <code>describe()</code> pokazuje tylko kolumny liczbowe. Brakuje tu kolumny z liczbami → jest tekstem, patrz <code>info()</code>.<br>
+  Niemożliwe wartości w min albo max (wiek ujemny, 999) to ukryte braki.<br>
+  75% to wartość, poniżej której leżą 3/4 danych.<br>
+  Max kilka razy większy niż 75% (Fare: 75% to 31, max 512) → wartości odstające, ramka IQR niżej.<br>
+  Dużo zer: zero możliwe (saldo konta 0) → prawdziwa wartość. Zero niemożliwe (BMI 0, wiek 0 u dorosłych) → ukryty brak.</p>
+<div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
+<div class="code"><pre><code data-run="main">df.isna().mean() * 100</code></pre></div>
+  <p class="look"><b>Patrz:</b> procent braków w każdej kolumnie.<br>
+  Niewiele braków → uzupełnić (krok 6).<br>
+  Większość pusta (Cabin ok. 77%) → usunąć kolumnę (krok 4).</p>
+  <p class="src">Lab 1, Lab 2, Lab 4</p>
+
+  <details id="j-braki" data-toc="Inne braki (?, -)">
+    <summary>Inne braki: „?”, „-”, duplikaty, średniki <span class="extra">spoza rozwiązań</span></summary>
+    <p><b>1. Znajdź tekst w kolumnie z liczbami.</b> W <code>head()</code> go zwykle nie widać, bo siedzi w kilku wierszach.<br>
+    Weź kolumnę, która w <code>info()</code> ma <code>object</code>, a powinna mieć liczby:</p>
+<div class="code"><pre><code data-run="extra">liczby = pd.to_numeric(df['Age'], errors='coerce')   # tekst, którego nie da się zamienić na liczbę, staje się NaN
+df.loc[liczby.isna() &amp; df['Age'].notna(), 'Age'].unique()   # jaki tekst siedzi w kolumnie, np. ['?']</code></pre></div>
+    <p><b>2. Wczytaj jeszcze raz</b> i wpisz znalezione napisy do listy. Lista działa na wszystkie kolumny:</p>
+<div class="code"><pre><code data-run="extra">df = pd.read_csv('titanic.csv', na_values=['?', '-', 'N/A', ''])   # te napisy też jako NaN
+df.isna().sum()</code></pre></div>
+    <p><b>3. Duplikaty:</b> od razu po wczytaniu, przed podziałem.</p>
+    <p><b>„Unknown” w kolumnie tekstowej</b> nie musi być brakiem.<br>
+    W stroke (smoking_status) to 30% danych i w rozwiązaniu Lab 2 zostało osobną kategorią.<br>
+    Zamiana na NaN i moda wpisałyby „never smoked” ponad 1500 osobom. Dlatego „Unknown” dopisz do listy tylko w kolumnie liczbowej.</p>
+<div class="code"><pre><code data-run="extra">df.duplicated().sum()</code></pre></div>
+<div class="code"><pre><code data-run="extra">df = df.drop_duplicates()</code></pre></div>
+    <p>Wszystko w jednej kolumnie:</p>
+<div class="code"><pre><code>df = pd.read_csv('plik.csv', sep=';', decimal=',')</code></pre></div>
+    <p class="next"><b>Dalej:</b> to zastępuje pierwszą komórkę kroku 2. Potem od <code>df.info()</code> normalnie.</p>
+  </details>
+
+  <details id="j-iqr" data-toc="Wartości odstające (IQR)">
+    <summary>Wartości odstające (IQR) i wykres pudełkowy</summary>
+    <p><b>Kiedy:</b> zadanie mówi o wartościach odstających albo max w <code>describe()</code> jest dużo większy niż 75%.</p>
+<div class="code"><pre><code data-run="extra">q1 = df['Fare'].quantile(0.25)
+q3 = df['Fare'].quantile(0.75)
+iqr = q3 - q1
+lower_bound = q1 - 1.5 * iqr
+upper_bound = q3 + 1.5 * iqr
+outliers = df[(df['Fare'] &lt; lower_bound) | (df['Fare'] &gt; upper_bound)]
+len(outliers)</code></pre></div>
+<div class="code"><pre><code data-run="extra">plt.boxplot(df['Fare'].dropna())
+plt.title('Wykres pudełkowy Fare')
+plt.show()</code></pre></div>
+    <p>Punkty nad „wąsami” to wartości odstające.</p>
+    <p class="next"><b>Dalej:</b> danych nie zmieniaj, w Lab 2 tylko je wykryto. W Markdown napisz, ile ich jest i w której kolumnie.</p>
+    <p class="src">Lab 2</p>
+  </details>
+</section>
+
+<section id="s3">
+  <h2>3. Macierz korelacji</h2>
+  <p class="po"><b>Po co:</b> zobaczyć, które cechy są powiązane z kolumną docelową i między sobą.</p>
+<div class="code"><pre><code data-run="main">correlation = df.select_dtypes(include=[np.number]).corr()   # tylko kolumny liczbowe
+correlation</code></pre></div>
+<div class="code"><pre><code data-run="main">plt.figure(figsize=(10, 6))
+plt.imshow(correlation, cmap='coolwarm', interpolation='nearest')
+plt.colorbar(label='Wartość korelacji')
+plt.xticks(range(len(correlation.columns)), correlation.columns, rotation=90)
+plt.yticks(range(len(correlation.columns)), correlation.columns)
+plt.title('Macierz korelacji')
+plt.tight_layout()
+plt.show()</code></pre></div>
+  <p class="look"><b>Patrz:</b> wiersz kolumny, o którą pyta zadanie (Survived).<br>
+  Blisko 1 albo −1 → silny związek, cecha ważna.<br>
+  Blisko 0 → brak związku liniowego.<br>
+  Dwie cechy prawie 1 między sobą → powtarzają tę samą informację.</p>
+  <p class="src">Lab 2</p>
+</section>
+
+<section id="s4">
+  <h2>4. Zmienne X i y</h2>
+  <p class="po"><b>Po co:</b> X to cechy (zmienne niezależne), y to wartość docelowa (zmienna zależna).<br>
+  Usuwamy kolumny, które nic nie mówią o wyniku albo są prawie puste.</p>
+  <div class="change"><b>Zmień:</b> najpierw zdecyduj, potem wpisz do kodu.<br>
+  <b>y</b> = kolumna, o którą pyta zadanie („czy pasażer przeżył” → Survived).
+  Podpowiada nazwa: Survived, stroke, Potability, Exited, diagnosis. Często to ostatnia kolumna.<br>
+  <b>Do usunięcia z X</b> — przejrzyj kolumny z <code>df.head()</code> i procent braków z kroku 2. Usuń:
+  <ul>
+    <li>samą kolumnę y;</li>
+    <li>numer wiersza albo identyfikator: nazwa z „id”, „Id”, „Number”, wartości 1, 2, 3… (PassengerId, CustomerId, RowNumber);</li>
+    <li>tekst inny w każdym wierszu: imię, nazwisko, numer biletu (Name, Surname, Ticket);</li>
+    <li>kolumnę, w której brakuje większości wartości (Cabin ok. 77%).</li>
+  </ul>
+  Resztę zostaw, nawet tekstową: ją zakodujesz w kroku 8.</div>
+<div class="code"><pre><code data-run="main">X = df.drop(columns=['PassengerId', 'Survived', 'Name', 'Cabin', 'Ticket'])
+y = df['Survived']
+X.head()</code></pre></div>
+<div class="code"><pre><code data-run="main">y.value_counts(normalize=True) * 100</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> w X nie ma kolumny y, a y ma dokładnie dwie wartości (regresja logistyczna potrzebuje dwóch klas).</div>
+  <p class="look"><b>Patrz:</b> procent każdej klasy.<br>
+  Mniej więcej po równo → accuracy jest w porządku.<br>
+  Jedna klasa wyraźnie mniejsza → <code>class_weight='balanced'</code> (krok 10) i recall, F1 zamiast accuracy (krok 11).<br>
+  Sztywnej granicy nie ma. W rozwiązaniach Lab 4: titanic 62/38 bez <code>balanced</code>; water 61/39, bank 80/20, stroke 95/5 z <code>balanced</code>.<br>
+  Nie wiesz? Uruchom model z <code>balanced</code> i bez, wybierz ten z lepszym recall i F1, napisz dlaczego.</p>
+  <details id="j-ybrak" data-toc="Braki w y">
+    <summary>W kolumnie y są braki <span class="extra">spoza rozwiązań</span></summary>
+    <p>y nie uzupełniamy: to odpowiedź, której model ma się nauczyć, więc zgadywanie jej psuje dane.<br>
+    Usuń te wiersze przed komórką z X i y.</p>
+<div class="code"><pre><code>df = df.dropna(subset=['Survived'])   # tylko wiersze bez braku w y</code></pre></div>
+    <p class="next"><b>Dalej:</b> X i y normalnie.</p>
+  </details>
+  <details id="j-ytekst" data-toc="y jako tekst (M/B)">
+    <summary>y to tekst, np. M/B albo Yes/No</summary>
+    <p>Uruchom zaraz po wczytaniu (krok 2), wtedy y będzie też w macierzy korelacji. Klasa, której szukamy (chory, odejdzie), dostaje 1.</p>
+<div class="code"><pre><code>df['diagnosis'] = df['diagnosis'].map({'B': 0, 'M': 1})   # B łagodny, M złośliwy
+df['diagnosis'].value_counts()</code></pre></div>
+    <p class="next"><b>Dalej:</b> X i y normalnie.</p>
+    <p class="src">Lab 4, samodzielne 3 (breast-cancer)</p>
+  </details>
+  <p class="src">Lab 4, ćw. 1 i samodzielne 3–4</p>
+</section>
+
+<section id="s5">
+  <h2>5. Podział na treningowy i testowy</h2>
+  <p class="po"><b>Po co:</b> test udaje nowe, niewidziane dane.<br>
+  Dzielimy <b>przed</b> uzupełnianiem, inaczej mediana „podejrzałaby” test (data leakage) i wynik byłby zawyżony.</p>
+<div class="code"><pre><code data-run="main">X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,       # 80:20
+    random_state=42,     # ten sam podział przy każdym uruchomieniu
+    stratify=y           # te same proporcje klas w obu zbiorach
+)
+X_train.shape, X_test.shape</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train.isna().sum()</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> 80% i 20% wierszy. Braki są w obu zbiorach.</div>
+  <p class="src">Lab 4, ćw. 1</p>
+</section>
+
+<section id="s6">
+  <h2>6. Uzupełnianie braków</h2>
+  <p class="po"><b>Po co:</b> model nie przyjmie NaN.<br>
+  Liczbowe → mediana, bo jest odporna na wartości odstające.<br>
+  Tekstowe → moda, czyli najczęstsza wartość.<br>
+  Wartość liczymy z treningowego i tą samą uzupełniamy test, bo test traktujemy jak nowe dane.</p>
+  <p class="change"><b>Zmień:</b> nazwy kolumn na te, które w <code>X_train.isna().sum()</code> z kroku 5 mają liczbę większą od 0.<br>
+  Typ liczbowy w <code>info()</code> (int, float) → komórka z medianą. Typ <code>object</code> → komórka z modą.<br>
+  Jedna komórka na kolumnę, albo kilka liczbowych naraz (ramka niżej).</p>
+<div class="code"><pre><code data-run="main">age_median = X_train['Age'].median()
+X_train['Age'] = X_train['Age'].fillna(age_median)
+X_test['Age'] = X_test['Age'].fillna(age_median)</code></pre></div>
+<div class="code"><pre><code data-run="main">embarked_val = X_train['Embarked'].mode()[0]   # [0]: pierwsza, gdy kilka równie częstych
+X_train['Embarked'] = X_train['Embarked'].fillna(embarked_val)
+X_test['Embarked'] = X_test['Embarked'].fillna(embarked_val)</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train.isna().sum().sum(), X_test.isna().sum().sum()</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> oba zera.</div>
+  <p class="src">Lab 4, ćw. 1</p>
+  <details id="j-kilka" data-toc="Kilka kolumn naraz">
+    <summary>Kilka kolumn liczbowych z brakami naraz</summary>
+    <p>Zamiast komórki z Age, gdy braki są w kilku kolumnach liczbowych.</p>
+<div class="code"><pre><code>missing_col = ['ph', 'Sulfate', 'Trihalomethanes']
+median = X_train[missing_col].median()
+X_train[missing_col] = X_train[missing_col].fillna(median)
+X_test[missing_col] = X_test[missing_col].fillna(median)</code></pre></div>
+    <p class="src">Lab 4, samodzielne 2 (water)</p>
+  </details>
+</section>
+
+<section id="s7">
+  <h2>7. Grupowanie i nowe cechy</h2>
+  <p class="po"><b>Po co:</b> grupa zamienia liczbę na kategorię, np. wiek → Dziecko, Młody…<br>
+  Robimy po uzupełnieniu (brak dałby pustą grupę) i przed skalowaniem (granice są w latach).</p>
+  <p class="change"><b>Zmień:</b> kolumnę, granice <code>bins</code> i nazwy <code>labels</code> — bierzesz je z treści zadania.<br>
+  Zapis (0, 30] znaczy: większe od 0, do 30 włącznie. Tak dzieli <code>pd.cut</code> domyślnie, więc (0, 30], (30, 45] → <code>bins = [0, 30, 45, …]</code>.<br>
+  <code>labels</code> ma o jeden element mniej niż <code>bins</code>. Nazwy przepisz z zadania.<br>
+  <b>FamilySize</b> to cecha tylko dla titanic: pomiń tę komórkę, jeśli zadanie jej nie każe.<br>
+  <b>Usuń</b> kolumnę, z której zrobiono grupy (Age), bo grupa niesie tę samą informację. Tak zrobiono w Lab 4, model 2.<br>
+  <b>Zadanie nie każe grupować?</b> Pomiń ten krok.
+  Wtedy w kroku 8 usuń <code>'AgeGroup'</code> z <code>category_columns</code>, a w kroku 9 dodaj Age, SibSp, Parch do <code>num_col</code>.</p>
+  <details id="j-dwa" data-toc="Dwa modele (.copy)">
+    <summary>Zadanie każe porównać model bez nowych cech i z nimi</summary>
+    <p><b>Plan w 3 ruchach:</b></p>
+    <ol>
+      <li>Tu, przed krokiem 7, zrób kopię danych <b>bez</b> nowych cech (blok niżej). To będzie Model 1.</li>
+      <li>Idź dalej normalnie: kroki 7–11 na <code>X_train</code>. To jest Model 2, <b>z</b> nowymi cechami.</li>
+      <li>Po kroku 11 otwórz ramkę <a href="#j-dwa2" class="jump">„Model 1 i porównanie”</a>: tam gotowy kod dla kopii i porównanie metryk.</li>
+    </ol>
+<div class="code"><pre><code data-run="keep">X_train1 = X_train.copy()   # samo X_train1 = X_train zmieniłoby oba naraz
+X_test1 = X_test.copy()</code></pre></div>
+    <p class="next"><b>Dalej:</b> krok 7 normalnie.</p>
+    <p class="src">Lab 4, ćw. 1 (model 1 i 2) i samodzielne 1</p>
+  </details>
+<div class="code"><pre><code data-run="main">bins = [0, 18, 35, 60, 100]
+labels = ['Dziecko', 'Młody', 'Dorosły', 'Senior']
+X_train['AgeGroup'] = pd.cut(X_train['Age'], bins=bins, labels=labels)
+X_test['AgeGroup'] = pd.cut(X_test['Age'], bins=bins, labels=labels)</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train['AgeGroup'].value_counts()</code></pre></div>
+  <p class="look"><b>Patrz:</b> czy każda grupa ma obserwacje. Suma ma być równa liczbie wierszy.</p>
+<div class="code"><pre><code data-run="main">X_train['FamilySize'] = X_train['SibSp'] + X_train['Parch'] + 1   # +1 to sam pasażer
+X_test['FamilySize'] = X_test['SibSp'] + X_test['Parch'] + 1</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train = X_train.drop(columns=['Age', 'SibSp', 'Parch'])   # zastąpione nowymi cechami
+X_test = X_test.drop(columns=['Age', 'SibSp', 'Parch'])
+X_train.head()</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> <code>X_train['AgeGroup'].isna().sum()</code> daje 0.<br>
+  Nie 0 → jakaś wartość leży poza granicami. Pierwsza granica ma być mniejsza od min, ostatnia większa od max (min i max z <code>describe()</code>).</div>
+  <details id="j-bmi" data-toc="Kategorie BMI">
+    <summary>Kategorie BMI (stroke)</summary>
+<div class="code"><pre><code>bins = [0, 18.5, 25, 30, np.inf]
+labels = ['Underweight', 'NormalWeight', 'Overweight', 'Obese']
+X_train['BMICategory'] = pd.cut(X_train['bmi'], bins=bins, labels=labels, right=False)   # 25 trafia do Overweight
+X_test['BMICategory'] = pd.cut(X_test['bmi'], bins=bins, labels=labels, right=False)</code></pre></div>
+    <p class="next"><b>Dalej:</b> w kroku 7 usuń też kolumnę <code>bmi</code> (jak Age). W kroku 8 dopisz <code>'BMICategory'</code> do <code>category_columns</code>.</p>
+    <p class="src">Lab 3, samodzielne 1</p>
+  </details>
+  <p class="src">Lab 3, ćw. 1; Lab 4, model 2</p>
+</section>
+
+<section id="s8">
+  <h2>8. Kodowanie kategorii</h2>
+  <p class="po"><b>Po co:</b> model liczy tylko na liczbach.<br>
+  Dwie wartości → 0 i 1 przez <code>map</code>.<br>
+  Więcej wartości → One-Hot, bo liczby 0, 1, 2 sugerowałyby kolejność, której nie ma.<br>
+  One-Hot robi z kolumny Embarked kolumny 0/1: Embarked_C, Embarked_Q, Embarked_S.<br>
+  <code>drop_first=True</code> usuwa pierwszą z nich: gdy Embarked_Q = 0 i Embarked_S = 0, wiadomo, że to C.<br>
+  Liczby, które są nazwą grupy (Pclass: klasa 1, 2, 3), też idą do One-Hot.</p>
+  <p class="change"><b>Zmień:</b> weź kolumny z typem <code>object</code> z <code>X_train.info()</code> i sprawdź każdą przez <code>X_train['kolumna'].unique()</code>.<br>
+  Dwie wartości → własny słownik w <code>map</code> (wartości przepisz z <code>unique()</code>, wielkość liter ma znaczenie).<br>
+  Więcej wartości → dopisz kolumnę do <code>category_columns</code>.<br>
+  Kolumny już 0/1 (np. HasCrCard) zostaw, nic z nimi nie rób.<br>
+  Liczba to <b>ilość</b> (lata, liczba produktów) → zostaje liczbą, idzie do <code>num_col</code>. Liczba to <b>nazwa grupy</b> (klasa 1/2/3) → One-Hot.</p>
+<div class="code"><pre><code data-run="main">s_mapping = {'male': 1, 'female': 0}
+X_train['Sex'] = X_train['Sex'].map(s_mapping)
+X_test['Sex'] = X_test['Sex'].map(s_mapping)</code></pre></div>
+<div class="code"><pre><code data-run="main">category_columns = ['Pclass', 'Embarked', 'AgeGroup']
+X_train = pd.get_dummies(X_train, columns=category_columns, drop_first=True, dtype=int)
+X_test = pd.get_dummies(X_test, columns=category_columns, drop_first=True, dtype=int)
+X_test = X_test.reindex(columns=X_train.columns, fill_value=0)   # w teście mogło zabraknąć jakiejś kategorii</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train.shape, X_test.shape</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> ta sama liczba kolumn. W <code>X_train.info()</code> nie ma już <code>object</code>.<br>
+  <code>X_train.isna().sum().sum()</code> nadal 0. Literówka w słowniku <code>map</code> daje NaN.</div>
+  <details id="j-label" data-toc="LabelEncoder">
+    <summary>Zadanie każe Label Encoding</summary>
+    <p>Uruchom <b>zamiast</b> komórki z <code>map</code>. Kategorie dostają numery alfabetycznie.</p>
+<div class="code"><pre><code data-run="extra">from sklearn.preprocessing import LabelEncoder
+
+le = LabelEncoder()
+X_train['Sex'] = le.fit_transform(X_train['Sex'])
+X_test['Sex'] = le.transform(X_test['Sex'])
+le.classes_</code></pre></div>
+    <p class="next"><b>Dalej:</b> komórka z <code>get_dummies</code> normalnie.</p>
+    <p class="src">Lab 2</p>
+  </details>
+  <p class="src">Lab 2, Lab 4, ćw. 1</p>
+</section>
+
+<section id="s9">
+  <h2>9. Skalowanie (standaryzacja Z-score)</h2>
+  <p class="po"><b>Po co:</b> cechy o dużych liczbach (Fare) dominowałyby nad małymi.<br>
+  Po standaryzacji każda cecha ma średnią 0 i odchylenie 1.<br>
+  Skalujemy tylko kolumny liczbowe, nie kolumny 0/1.</p>
+  <p class="change"><b>Zmień:</b> <code>num_col</code> to wszystkie kolumny z ilością: wiek, cena, saldo, lata, liczba produktów.<br>
+  Bez kolumn 0/1 (z kroku 8 i tych, które już były 0/1) i bez y. Sprawdzisz w <code>X_train.head()</code>.</p>
+<div class="code"><pre><code data-run="main">num_col = ['Fare', 'FamilySize']
+scaler = StandardScaler()
+X_train[num_col] = scaler.fit_transform(X_train[num_col])
+X_test[num_col] = scaler.transform(X_test[num_col])   # bez fit: średnia i odchylenie z treningowego</code></pre></div>
+<div class="code"><pre><code data-run="main">X_train[num_col].describe()</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> mean ok. 0, std ok. 1.</div>
+  <details id="j-minmax" data-toc="Min-Max (0–1)">
+    <summary>Zadanie mówi „normalizacja” albo „zakres 0–1”</summary>
+    <p>Uruchom <b>zamiast</b> pierwszej komórki kroku 9, nie po niej: inaczej dane zostaną przeskalowane dwa razy.</p>
+<div class="code"><pre><code data-run="extra">from sklearn.preprocessing import MinMaxScaler
+
+minmax = MinMaxScaler()
+X_train[num_col] = minmax.fit_transform(X_train[num_col])
+X_test[num_col] = minmax.transform(X_test[num_col])</code></pre></div>
+    <p class="next"><b>Dalej:</b> <code>describe()</code> powinien dać min 0 i max 1. Potem krok 10 normalnie.</p>
+    <p class="src">Lab 2</p>
+  </details>
+  <details id="j-kbest" data-toc="SelectKBest">
+    <summary>Zadanie każe wybrać najważniejsze cechy</summary>
+<div class="code"><pre><code data-run="extra">from sklearn.feature_selection import SelectKBest, f_classif
+
+selector = SelectKBest(score_func=f_classif, k=5)   # test ANOVA F, 5 najlepszych cech
+selector.fit(X_train, y_train)
+selected = X_train.columns[selector.get_support()]
+X_train = X_train[selected]
+X_test = X_test[selected]
+selected</code></pre></div>
+    <p class="next"><b>Dalej:</b> krok 10 normalnie. Model dostanie tylko wybrane cechy.</p>
+    <p class="src">Lab 2</p>
+  </details>
+  <details id="j-pca" data-toc="PCA">
+    <summary>Zadanie każe zmniejszyć liczbę cech albo pokazać dane w 2D (PCA)</summary>
+    <p>PCA zawsze po standaryzacji.</p>
+<div class="code"><pre><code data-run="extra">from sklearn.decomposition import PCA
+
+pca = PCA(n_components=2)
+X_train_pca = pca.fit_transform(X_train)
+X_test_pca = pca.transform(X_test)
+print(pca.explained_variance_ratio_)   # jaka część informacji w każdej składowej
+
+plt.scatter(X_train_pca[:, 0], X_train_pca[:, 1], c=y_train)
+plt.xlabel('Pierwsza składowa')
+plt.ylabel('Druga składowa')
+plt.show()</code></pre></div>
+    <p class="next"><b>Dalej:</b> krok 10 normalnie na <code>X_train</code>. W Lab 3 PCA służy tylko do wykresu.</p>
+    <p class="src">Lab 3, ćw. 5</p>
+  </details>
+  <p class="src">Lab 2, Lab 3, Lab 4, ćw. 1</p>
+</section>
+
+<section id="s10">
+  <h2>10. Model — regresja logistyczna</h2>
+  <p class="po"><b>Po co:</b> to klasyfikacja binarna, mimo nazwy „regresja”.<br>
+  Model daje prawdopodobieństwo klasy 1. Od 0,5 w górę przypisuje klasę 1.</p>
+<div class="code"><pre><code data-run="main">model = LogisticRegression(max_iter=1000)   # więcej iteracji, żeby algorytm zdążył się zbiec
+model.fit(X_train, y_train)</code></pre></div>
+<div class="code"><pre><code data-run="main">y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)[:, 1]   # [:, 1]: kolumna prawdopodobieństwa klasy 1</code></pre></div>
+  <p class="look"><b>Parametry:</b> domyślne, tylko <code>max_iter=1000</code>.<br>
+  Klasy niezbalansowane (krok 4) → <code>LogisticRegression(max_iter=1000, class_weight='balanced')</code>.<br>
+  To daje większą wagę rzadkiej klasie.<br>
+  „Dobierz parametry” w zadaniu = wybierz i uzasadnij te dwa. Szukanie najlepszego C — ramka niżej.</p>
+  <details id="j-grid" data-toc="Szukanie C (GridSearch)">
+    <summary>Zadanie każe znaleźć najlepsze parametry</summary>
+    <p><b>C</b> to siła regularyzacji: małe C — silniejsza, duże C — słabsza. Domyślnie C = 1.<br>
+    GridSearch sprawdza każdą kombinację na częściach zbioru treningowego (walidacja krzyżowa) i wybiera najlepszą.</p>
+<div class="code"><pre><code data-run="extra">from sklearn.model_selection import GridSearchCV
+
+param_grid = {
+    'C': [0.001, 0.01, 0.1, 1, 10, 100],
+    'class_weight': ['balanced', None]
+}
+grid_search = GridSearchCV(LogisticRegression(max_iter=1000), param_grid, cv=5, scoring='roc_auc')
+grid_search.fit(X_train, y_train)   # tylko treningowy
+print('Najlepsze parametry:', grid_search.best_params_)
+
+model = grid_search.best_estimator_   # najlepszy model, już wytrenowany</code></pre></div>
+    <p class="next"><b>Dalej:</b> komórka z <code>y_pred</code> i krok 11 normalnie.</p>
+    <p class="src">Lab 4, samodzielne 2 (water)</p>
+  </details>
+  <p class="src">Lab 4, ćw. 1 i samodzielne 1–4</p>
+</section>
+
+<section id="s11">
+  <h2>11. Ocena: metryki, macierz pomyłek, ROC</h2>
+  <p class="po"><b>Po co:</b> sprawdzić model na teście, którego nie widział.</p>
+<div class="code"><pre><code data-run="main">print('Accuracy:', accuracy_score(y_test, y_pred))
+print('Precision:', precision_score(y_test, y_pred))
+print('Recall:', recall_score(y_test, y_pred))
+print('F1:', f1_score(y_test, y_pred))</code></pre></div>
+<div class="code"><pre><code data-run="main">print(classification_report(y_test, y_pred))</code></pre></div>
+  <ul>
+    <li><b>Accuracy</b> — jaki procent wszystkich odpowiedzi jest trafny.</li>
+    <li><b>Precision</b> — ile z przewidzianych „1” to naprawdę 1.</li>
+    <li><b>Recall</b> — ile prawdziwych „1” model znalazł.</li>
+    <li><b>F1</b> — jedna liczba łącząca precision i recall.</li>
+  </ul>
+<div class="code"><pre><code data-run="main">cm = confusion_matrix(y_test, y_pred)
+ConfusionMatrixDisplay(confusion_matrix=cm).plot(cmap='Blues')
+plt.title('Macierz pomyłek')
+plt.show()</code></pre></div>
+  <table>
+    <tr><th></th><th>przewidziane 0</th><th>przewidziane 1</th></tr>
+    <tr><th>prawda 0</th><td>TN — trafnie 0</td><td>FP — fałszywy alarm</td></tr>
+    <tr><th>prawda 1</th><td>FN — przeoczony</td><td>TP — trafnie 1</td></tr>
+  </table>
+  <p class="look"><b>Patrz:</b> przekątna (TN, TP) to trafienia. Duże FN → niski recall, duże FP → niska precision.</p>
+<div class="code"><pre><code data-run="main">auc = roc_auc_score(y_test, y_prob)   # z prawdopodobieństw, nie z y_pred
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+plt.figure(figsize=(6, 5))
+plt.plot(fpr, tpr, label=f'AUC={auc:.3f}')
+plt.plot([0, 1], [0, 1], 'r--')   # linia modelu losowego
+plt.xlabel('False positive rate')
+plt.ylabel('True positive rate')
+plt.title('Krzywa ROC')
+plt.legend()
+plt.grid()
+plt.show()</code></pre></div>
+  <p class="look"><b>Patrz:</b> krzywa wyżej nad czerwoną linią = lepszy model. AUC 0,5 to losowy, 1 to idealny.</p>
+  <p class="po"><b>Jak uzasadnić wybór metryki:</b> zapytaj, która pomyłka jest droższa.<br>
+  Droższe <b>FN</b>, czyli przeoczenie → <b>recall</b>. Choroba (stroke, cancer): przeoczony chory. Bank: przeoczony klient, który odejdzie, a bank nic nie zrobi.<br>
+  Droższe <b>FP</b>, czyli fałszywy alarm → <b>precision</b>. Np. gdy każdy alarm oznacza drogie działanie.<br>
+  Obie ważne → <b>F1</b>.<br>
+  Niezbalansowane klasy: F1, recall i AUC, bo accuracy jest wysokie nawet wtedy, gdy model zawsze mówi „0”.<br>
+  Przykład stroke: bez <code>class_weight</code> accuracy 0,95, ale recall 0, czyli model nie znalazł żadnego chorego. Z <code>'balanced'</code> recall 0,78, accuracy 0,76.<br>
+  Zbalansowane klasy: accuracy jest w porządku.<br>
+  Wynik może się różnić od kolegów, bo zależy od losowego podziału.</p>
+  <p class="src">Lab 4, ćw. 1</p>
+  <details id="j-dwa2" data-toc="Model 1 i porównanie">
+    <summary>Dwa modele: Model 1 bez nowych cech i porównanie</summary>
+    <p><b>Kiedy:</b> w kroku 7 zrobiono kopię <code>X_train1</code>, <code>X_test1</code> (<a href="#j-dwa" class="jump">ramka „Dwa modele”</a>).</p>
+    <p>Kroki 8–10 na kopii, w jednej komórce. Bez kroku 7, więc Age, SibSp i Parch zostają liczbami i też je skalujemy.</p>
+<div class="code"><pre><code data-run="keep"># Model 1: bez nowych cech
+X_train1['Sex'] = X_train1['Sex'].map(s_mapping)
+X_test1['Sex'] = X_test1['Sex'].map(s_mapping)
+
+category_columns1 = ['Pclass', 'Embarked']   # bez AgeGroup
+X_train1 = pd.get_dummies(X_train1, columns=category_columns1, drop_first=True, dtype=int)
+X_test1 = pd.get_dummies(X_test1, columns=category_columns1, drop_first=True, dtype=int)
+X_test1 = X_test1.reindex(columns=X_train1.columns, fill_value=0)
+
+num_col1 = ['Age', 'SibSp', 'Parch', 'Fare']
+scaler1 = StandardScaler()
+X_train1[num_col1] = scaler1.fit_transform(X_train1[num_col1])
+X_test1[num_col1] = scaler1.transform(X_test1[num_col1])
+
+model1 = LogisticRegression(max_iter=1000)
+model1.fit(X_train1, y_train)
+y_pred1 = model1.predict(X_test1)
+y_prob1 = model1.predict_proba(X_test1)[:, 1]</code></pre></div>
+    <p>Porównanie: Model 1 to <code>y_pred1</code>, Model 2 to <code>y_pred</code> z kroków 10–11.</p>
+<div class="code"><pre><code data-run="extra">print('Model 1 (bez nowych cech)')
+print('Accuracy:', accuracy_score(y_test, y_pred1), 'Recall:', recall_score(y_test, y_pred1),
+      'F1:', f1_score(y_test, y_pred1), 'AUC:', roc_auc_score(y_test, y_prob1))
+print('Model 2 (z nowymi cechami)')
+print('Accuracy:', accuracy_score(y_test, y_pred), 'Recall:', recall_score(y_test, y_pred),
+      'F1:', f1_score(y_test, y_pred), 'AUC:', roc_auc_score(y_test, y_prob))</code></pre></div>
+    <p class="look"><b>Patrz:</b> który model ma wyższe F1, recall i AUC.<br>
+    W Markdown napisz, czy nowe cechy pomogły. Różnica w setnych części może być przypadkiem podziału.</p>
+    <p class="src">Lab 4, ćw. 1 (model 1 i 2) i samodzielne 1</p>
+  </details>
+</section>
+
+<section id="s12">
+  <h2>12. Podsumowanie</h2>
+  <p class="po"><b>Po co:</b> krótko zebrać decyzje i wynik, gdy zadanie każe podsumować (zadania z Lab 4 każą).<br>
+  Każda decyzja ma „bo…” — to pokazuje tok myślenia.</p>
+  <p>Szkielet do komórki Markdown, uzupełnij swoimi liczbami:</p>
+<div class="code"><pre><code>## Podsumowanie
+- Zbiór: ... wierszy, kolumna docelowa ..., klasy ...% i ...%.
+- Braki: w kolumnach ... uzupełniono medianą / modą z treningowego, bo ...
+- Nowe cechy: ... (albo: nie tworzono, bo ...).
+- Model: regresja logistyczna, max_iter=1000 (class_weight='balanced', bo klasy niezbalansowane).
+- Wyniki: accuracy ..., precision ..., recall ..., F1 ..., AUC ...
+- Najważniejsza metryka: ..., bo ...
+- Wniosek: ...</code></pre></div>
+  <div class="check"><b>Sprawdź na końcu:</b> Kernel → Restart &amp; Run All. Notebook ma przejść od góry do dołu bez błędu.</div>
+</section>
+
+<section id="bledy">
+  <h2>Błędy i co z nimi zrobić <span class="extra">spoza rozwiązań</span></h2>
+  <ul>
+    <li><code>FileNotFoundError</code> → plik CSV nie leży obok notebooka albo literówka w nazwie.</li>
+    <li><code>KeyError: 'Age'</code> → literówka albo kolumna już usunięta, bo komórkę uruchomiono drugi raz.</li>
+    <li><code>could not convert string to float</code> → została kolumna tekstowa, wróć do kroku 8.</li>
+    <li><code>Input X contains NaN</code> → nieuzupełniony brak, wróć do kroku 6 i <code>isna().sum()</code>.</li>
+    <li><code>The feature names should match</code> → test ma inne kolumny niż trening, brakuje <code>reindex</code> w kroku 8.</li>
+    <li><code>ConvergenceWarning</code> → większe <code>max_iter</code>.</li>
+    <li><code>Precision is ill-defined</code> → model ani razu nie przewidział „1”, bo klasy są niezbalansowane. Dodaj <code>class_weight='balanced'</code>.</li>
+    <li>Nagle NaN po <code>map</code> → komórkę z <code>map</code> uruchomiono drugi raz, na liczbach.</li>
+  </ul>
+  <p><b>Zasada:</b> komórki, które zmieniają dane, uruchamiaj raz. Gdy coś się pomieszało: Kernel → Restart &amp; Run All.</p>
+</section>
+
+<section id="pulapki">
+  <h2>Pułapki</h2>
+  <ul>
+    <li>Uzupełnianie i skalowanie <b>przed</b> podziałem to data leakage. Lab 2 robił to jeszcze źle, Lab 4 poprawia.</li>
+    <li>Na teście tylko <code>transform</code>, nigdy <code>fit_transform</code>.</li>
+    <li>Po <code>get_dummies</code> zawsze <code>reindex</code> testu do kolumn treningowego.</li>
+    <li>ROC i AUC z <code>y_prob</code>. Z <code>y_pred</code> krzywa ma tylko jeden punkt.</li>
+    <li>Kopia to <code>X_train.copy()</code>. Samo <code>X_train2 = X_train</code> zmienia oba naraz.</li>
+    <li><code>pd.cut</code> po uzupełnieniu braków i przed skalowaniem.</li>
+    <li>Kilka poleceń w jednej komórce pokazuje tylko wynik ostatniego. Reszta przez <code>print()</code>.</li>
+  </ul>
+</section>
+</main>
+</div>
+
+<script>
+// Przycisk „Kopiuj” przy każdym bloku kodu; zapas przez execCommand, gdy strona otwarta z dysku
+function copyText(text, btn) {
+  const done = () => { const old = btn.textContent; btn.textContent = "Skopiowano"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1200); };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done);
+  const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+  ta.select(); document.execCommand("copy"); ta.remove(); done();
+}
+document.querySelectorAll(".code").forEach(box => {
+  const btn = document.createElement("button");
+  btn.className = "copy"; btn.type = "button"; btn.textContent = "Kopiuj";
+  btn.onclick = () => copyText(box.querySelector("code").textContent, btn);
+  box.appendChild(btn);
+});
+// Spis treści z nagłówków sekcji; „Jeśli…” (details z data-toc) jako podpunkty
+const KEY = "um-kolokwium.done";
+const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const narrow = matchMedia("(max-width: 899px)");
+const sections = [...document.querySelectorAll("main section[id]")];
+const toc = document.getElementById("toc");
+const box = document.createElement("details");
+box.open = !narrow.matches;
+box.innerHTML = '<summary>Spis treści</summary><div class="toc-title">Spis treści</div><ul></ul>' +
+  '<div class="tools"><button type="button" data-all="1">Rozwiń wszystko</button><button type="button" data-all="0">Zwiń wszystko</button></div>';
+const list = box.querySelector("ul");
+sections.forEach(sec => {
+  const li = document.createElement("li");
+  const row = document.createElement("div");
+  row.className = "step" + (done.has(sec.id) ? " done" : "");
+  row.dataset.id = sec.id;
+  const cb = document.createElement("input");
+  cb.type = "checkbox"; cb.checked = done.has(sec.id); cb.title = "Zrobione";
+  cb.onchange = () => {
+    cb.checked ? done.add(sec.id) : done.delete(sec.id);
+    row.classList.toggle("done", cb.checked);
+    localStorage.setItem(KEY, JSON.stringify([...done]));
+  };
+  const a = document.createElement("a");
+  a.href = "#" + sec.id; a.textContent = sec.querySelector("h2").firstChild.textContent.trim(); // bez etykiety „spoza rozwiązań”
+  row.append(cb, a); li.append(row);
+  sec.querySelectorAll("details[data-toc]").forEach(d => {
+    const s = document.createElement("div"); s.className = "sub";
+    const sa = document.createElement("a"); sa.href = "#" + d.id; sa.textContent = d.dataset.toc;
+    sa.onclick = e => { e.preventDefault(); d.open = true; d.scrollIntoView({ block: "start" }); history.replaceState(null, "", "#" + d.id); if (narrow.matches) box.open = false; };
+    s.append(sa); li.append(s);
+  });
+  a.addEventListener("click", () => { if (narrow.matches) box.open = false; });
+  list.append(li);
+});
+box.querySelectorAll("[data-all]").forEach(b => b.onclick = () =>
+  document.querySelectorAll("main details").forEach(d => d.open = b.dataset.all === "1"));
+toc.append(box);
+narrow.addEventListener("change", () => box.open = !narrow.matches);
+
+// Link do ramki „Jeśli…” (z treści albo z adresu) otwiera ją
+function openTarget(id) {
+  const d = document.getElementById(id);
+  if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView({ block: "start" }); }
+}
+document.querySelectorAll("a.jump").forEach(a => a.onclick = e => {
+  e.preventDefault(); openTarget(a.hash.slice(1)); history.replaceState(null, "", a.hash);
+});
+if (location.hash) openTarget(location.hash.slice(1));
+
+// Podświetlenie sekcji, którą właśnie widać
+const rows = new Map([...toc.querySelectorAll(".step")].map(r => [r.dataset.id, r]));
+const spy = new IntersectionObserver(entries => entries.forEach(en => {
+  if (!en.isIntersecting) return;
+  rows.forEach(r => r.classList.remove("active"));
+  rows.get(en.target.id)?.classList.add("active");
+}), { rootMargin: "-20% 0px -70% 0px" });
+sections.forEach(s => spy.observe(s));
+
+document.getElementById("theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t; localStorage.setItem("quiz.theme", JSON.stringify(t));
+};
+</script>
+</body>
+</html>
