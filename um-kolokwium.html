@@ -171,10 +171,35 @@ df.head()</code></pre></div>
   Wtedy <code>isna()</code> nie liczy „?” jako braku, a <code>median()</code> nie zadziała → <b>otwórz ramkę „Inne braki” niżej</b>, punkt 1.</p>
 <div class="code"><pre><code data-run="main">df.describe()</code></pre></div>
   <p class="look"><b>Patrz:</b> <code>describe()</code> pokazuje tylko kolumny liczbowe. Brakuje tu kolumny z liczbami → jest tekstem, patrz <code>info()</code>.<br>
-  Niemożliwe wartości w min albo max (wiek ujemny, 999) to ukryte braki.<br>
+  Niemożliwe wartości w min albo max (wiek ujemny, 999) to ukryte braki → ramka „Ukryte braki” niżej.<br>
   75% to wartość, poniżej której leżą 3/4 danych.<br>
   Max kilka razy większy niż 75% (Fare: 75% to 31, max 512) → wartości odstające, ramka IQR niżej.<br>
-  Dużo zer: zero możliwe (saldo konta 0) → prawdziwa wartość. Zero niemożliwe (BMI 0, wiek 0 u dorosłych) → ukryty brak.</p>
+  Dużo zer: zero możliwe (saldo konta 0) → prawdziwa wartość. Zero niemożliwe (BMI 0, wiek 0 u dorosłych) → ukryty brak → ramka „Ukryte braki” niżej.</p>
+  <details id="j-ukryte" data-toc="Ukryte braki (-1, 999, 0)">
+    <summary>Ukryte braki liczbowe (-1, 999, 0) <span class="extra">spoza rozwiązań</span></summary>
+    <p>Zamień niemożliwe wartości na <code>NaN</code> od razu tutaj (przed <code>isna()</code>, korelacją i podziałem), żeby później uzupełnić je medianą w kroku 6:</p>
+<div class="code"><pre><code data-run="extra">df['Age'] = df['Age'].replace([999, -1], np.nan)
+df.loc[df['BMI'] &lt;= 0, 'BMI'] = np.nan</code></pre></div>
+  </details>
+<div class="code"><pre><code data-run="main">df.nunique()</code></pre></div>
+  <p class="look"><b>Patrz:</b> liczba unikalnych wartości w każdej kolumnie:<br>
+  • kolumny stałe (<code>nunique == 1</code>) — nic nie wnoszą, do usunięcia z <code>X</code> (krok 4);<br>
+  • kolumny z literówkami lub różną wielkością liter (np. <code>Sex</code> ma <code>5</code> zamiast <code>2</code>) → ramka „Brudne napisy” niżej;<br>
+  • kolumny niemal unikalne jak ID (<code>nunique</code> bliskie liczbie wierszy) — do usunięcia z <code>X</code> (krok 4).</p>
+  <details id="j-napisy" data-toc="Brudne napisy (Male/male)">
+    <summary>Brudne napisy w kategoriach (wielkość liter, spacje) <span class="extra">spoza rozwiązań</span></summary>
+    <p>Jeśli w jednej kolumnie są np. <code>'male'</code>, <code>'Male'</code>, <code>'MALE'</code>, <code>' male '</code>, to <code>.map({'male': 1, 'female': 0})</code> zamieni <code>'Male'</code> na <code>NaN</code>, a <code>get_dummies</code> zrobi z 2 płci 4 kolumny.<br>
+    Sprawdź co siedzi w kolumnie i wyczyść przed podziałem (<code>NaN</code> zostają jako <code>NaN</code>):</p>
+<div class="code"><pre><code data-run="extra">df['Sex'].unique()</code></pre></div>
+<div class="code"><pre><code data-run="extra">df['Sex'] = df['Sex'].str.strip().str.lower()
+df['Sex'].unique()</code></pre></div>
+    <p>Po takim czyszczeniu w kroku 8 w słowniku <code>map</code> wpisz klucze małymi literami.</p>
+  </details>
+  <details id="j-obj" data-toc="Statystyki tekstu (object)">
+    <summary>W <code>info()</code> są kolumny tekstowe (<code>object</code>) <span class="extra">spoza rozwiązań</span></summary>
+    <p>Dla kolumn tekstowych pokazuje liczbę niepustych (<code>count</code>), liczbę unikalnych (<code>unique</code>) oraz najczęstszą wartość (<code>top</code>). Nie uruchamiaj, jeśli w zbiorze są same liczby.</p>
+<div class="code"><pre><code data-run="extra">df.describe(include='object')</code></pre></div>
+  </details>
 <div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
 <div class="code"><pre><code data-run="main">df.isna().mean() * 100</code></pre></div>
   <p class="look"><b>Patrz:</b> procent braków w każdej kolumnie.<br>
@@ -248,11 +273,12 @@ plt.show()</code></pre></div>
   <div class="change"><b>Zmień:</b> najpierw zdecyduj, potem wpisz do kodu.<br>
   <b>y</b> = kolumna, o którą pyta zadanie („czy pasażer przeżył” → Survived).
   Podpowiada nazwa: Survived, stroke, Potability, Exited, diagnosis. Często to ostatnia kolumna.<br>
-  <b>Do usunięcia z X</b> — przejrzyj kolumny z <code>df.head()</code> i procent braków z kroku 2. Usuń:
+  <b>Do usunięcia z X</b> — przejrzyj kolumny z <code>df.head()</code>, <code>df.nunique()</code> i procent braków z kroku 2. Usuń:
   <ul>
     <li>samą kolumnę y;</li>
     <li>numer wiersza albo identyfikator: nazwa z „id”, „Id”, „Number”, wartości 1, 2, 3… (PassengerId, CustomerId, RowNumber);</li>
     <li>tekst inny w każdym wierszu: imię, nazwisko, numer biletu (Name, Surname, Ticket);</li>
+    <li>kolumnę stałą, gdzie wszystkie wiersze mają tę samą wartość (<code>nunique() == 1</code>);</li>
     <li>kolumnę, w której brakuje większości wartości (Cabin ok. 77%).</li>
   </ul>
   Resztę zostaw, nawet tekstową: ją zakodujesz w kroku 8.</div>
